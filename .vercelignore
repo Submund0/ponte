@@ -1,0 +1,6 @@
+node_modules
+.env
+.env.*
+ponte-caixa.json
+dist
+.vercel

@@ -42,15 +42,19 @@ export function svmChain() {
       const signature = bs58.encode(tx.signature);
       const memoIx = tx.instructions.find((i) => i.programId.equals(MEMO_PROGRAM));
       const keys = new Set(tx.instructions.flatMap((i) => i.keys.map((k) => k.pubkey.toBase58())));
-      history.push({ signature, keys, memo: memoIx ? `[${memoIx.data.length}] ${memoIx.data.toString("utf8")}` : null, feePayer: tx.feePayer.toBase58() });
+      history.push({ signature, keys, memo: memoIx ? `[${memoIx.data.length}] ${memoIx.data.toString("utf8")}` : null, feePayer: tx.feePayer.toBase58(), time: Math.floor(Date.now() / 1000) });
       svm.expireBlockhash();
       return signature;
     },
     async signaturesFor(pk, limit = 20) {
       const k = new PublicKey(pk).toBase58();
-      return history.filter((h) => h.keys.has(k)).reverse().slice(0, limit).map((h) => ({ signature: h.signature, memo: h.memo, err: null, blockTime: 0 }));
+      return history.filter((h) => h.keys.has(k)).reverse().slice(0, limit).map((h) => ({ signature: h.signature, memo: h.memo, err: null, blockTime: h.time }));
     },
     async feePayer(sig) { return history.find((h) => h.signature === sig)?.feePayer ?? null; },
+    async tokenBalance(ata) {
+      const a = svm.getAccount(ata);
+      return a && a.data.length >= 72 ? Buffer.from(a.data).readBigUInt64LE(64).toString() : "0";
+    },
   };
   return chain;
 }

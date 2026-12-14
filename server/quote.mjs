@@ -50,18 +50,22 @@ export function computeQuote({ brlCents, asset, priceMicro, feeBps }) {
   return { asset, decimals: a.decimals, brlCents, priceMicro: price, feeBps, units, marketUnits, feeCents };
 }
 
-/** Busca na CoinGecko o preço de USDC e SOL em reais (e dólar), com variação de 24 h. */
-export async function fetchMarket(env = process.env, fetchImpl = fetch) {
+/** GET na CoinGecko API (pro ou demo, conforme COINGECKO_PLAN). A chave nunca sai do servidor. */
+async function cg(env, path, fetchImpl) {
   const key = env.COINGECKO_API_KEY || "";
   const demo = (env.COINGECKO_PLAN || "").toLowerCase() === "demo";
   const base = key && !demo ? "https://pro-api.coingecko.com/api/v3" : "https://api.coingecko.com/api/v3";
   const headers = { accept: "application/json" };
   if (key) headers[demo ? "x-cg-demo-api-key" : "x-cg-pro-api-key"] = key;
-  const ids = Object.values(ASSETS).map((a) => a.cg).join(",");
-  const url = `${base}/simple/price?ids=${ids}&vs_currencies=brl,usd&include_24hr_change=true&include_last_updated_at=true`;
-  const r = await fetchImpl(url, { headers, signal: AbortSignal.timeout(8000) });
+  const r = await fetchImpl(base + path, { headers, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error(`CoinGecko respondeu ${r.status}`);
-  const j = await r.json();
+  return r.json();
+}
+
+/** Busca na CoinGecko o preço de USDC e SOL em reais (e dólar), com variação de 24 h. */
+export async function fetchMarket(env = process.env, fetchImpl = fetch) {
+  const ids = Object.values(ASSETS).map((a) => a.cg).join(",");
+  const j = await cg(env, `/simple/price?ids=${ids}&vs_currencies=brl,usd&include_24hr_change=true&include_last_updated_at=true`, fetchImpl);
   const out = {};
   for (const [sym, a] of Object.entries(ASSETS)) {
     const q = j[a.cg];
@@ -84,4 +88,38 @@ export async function getMarket(env = process.env, fetchImpl = fetch, ttlMs = 20
     throw e;
   }
 }
-export function _resetMarketCache() { cache = null; }
+export function _resetMarketCache() { cache = null; hist = null; }
+
+/** Um ponto por dia (o último de cada dia, em UTC), a partir da série que a CoinGecko devolve. */
+export function dailyCloses(prices) {
+  const byDay = new Map();
+  for (const [t, p] of prices ?? []) {
+    if (!Number.isFinite(t) || !Number.isFinite(p)) continue;
+    byDay.set(Math.floor(t / 86_400_000), [t, p]);
+  }
+  return [...byDay.values()].sort((a, b) => a[0] - b[0]);
+}
+
+/** Preço de USDC e SOL em reais nos últimos 30 dias (coins/{id}/market_chart), um ponto por dia. */
+export async function fetchHistory(env = process.env, fetchImpl = fetch, days = 30) {
+  const out = {};
+  for (const [sym, a] of Object.entries(ASSETS)) {
+    const j = await cg(env, `/coins/${a.cg}/market_chart?vs_currency=brl&days=${days}`, fetchImpl);
+    out[sym] = dailyCloses(j.prices);
+    if (out[sym].length < 2) throw new Error(`CoinGecko sem histórico de ${sym}`);
+  }
+  return out;
+}
+
+let hist = null;
+export async function getHistory(env = process.env, fetchImpl = fetch, ttlMs = 30 * 60_000) {
+  if (hist && Date.now() - hist.t < ttlMs) return hist.v;
+  try {
+    const v = await fetchHistory(env, fetchImpl);
+    hist = { t: Date.now(), v };
+    return v;
+  } catch (e) {
+    if (hist) return hist.v;
+    throw e;
+  }
+}

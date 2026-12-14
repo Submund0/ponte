@@ -9,6 +9,7 @@ function api(env: Record<string, string>): Plugin {
   const routes: Record<string, any> = {
     '/api/quote': h.quoteHandler, '/api/charge': h.chargeHandler, '/api/simulate': h.simulateHandler,
     '/api/webhook': h.webhookHandler, '/api/caixa': h.caixaHandler, '/api/health': h.healthHandler,
+    '/api/pay': h.payHandler, '/api/wallet': h.walletHandler, '/api/history': h.historyHandler, '/api/payout': h.payoutHandler,
   }
   return {
     name: 'ponte-api',

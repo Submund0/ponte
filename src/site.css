@@ -1,0 +1,209 @@
+/* Ponte — site para pessoas (/site)
+   As mesmas cores do app: papel azulado, tinta azul-marinho, azul-caneta para ações.
+   As telas reais do app contam a história. O único elemento ousado é a placa amarela,
+   que aqui vira a calculadora de quanto a loja recebe. */
+
+body.site-body { background: #eef2fa; color-scheme: light; }
+
+.site {
+  --s-paper: #eef2fa;
+  --s-surface: #ffffff;
+  --s-ink: #0e1a44;
+  --s-ink2: #4a5682;
+  --s-ink3: #6a76a0;
+  --s-line: #d5dcec;
+  --s-pen: #2338b8;
+  --s-pen-dark: #1b2b94;
+  --s-sign: #ffd23a;
+  --s-ok: #0f7b53;
+  --s-warn: #fff3cf;
+  --s-warn-ink: #6b4b00;
+  --s-wrap: 1160px;
+  --s-gutter: clamp(20px, 5vw, 48px);
+  --s-display: "Big Shoulders Display Variable", "Arial Narrow", sans-serif;
+
+  color-scheme: light;
+  background: var(--s-paper);
+  color: var(--s-ink);
+  font-family: "Figtree Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 18px;
+  line-height: 1.55;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+:where(.site) a { color: var(--s-pen); text-underline-offset: 3px; }
+:where(.site) :where(h1, h2, h3) { font-family: var(--s-display); font-weight: 800; margin: 0; line-height: 0.95; letter-spacing: 0.005em; text-wrap: balance; }
+:where(.site) p { margin: 0; }
+.site :focus-visible { outline: 3px solid var(--s-pen); outline-offset: 3px; border-radius: 6px; }
+.s-wrap { max-width: var(--s-wrap); margin: 0 auto; padding-inline: var(--s-gutter); }
+.site section { scroll-margin-top: 76px; }
+.site h2 { font-size: clamp(2.5rem, 5.2vw, 4rem); max-width: 17ch; }
+.s-body { margin-top: 20px; color: var(--s-ink2); font-size: clamp(1.05rem, 1.4vw, 1.2rem); max-width: 46ch; }
+
+/* ---------------------------------------------------------------- botões e links */
+.s-btn {
+  display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 54px; padding: 0 26px; border-radius: 12px;
+  font-weight: 700; font-size: 18px; text-decoration: none; transition: background-color .15s;
+}
+.site .s-btn-pen { background: var(--s-pen); color: #fff; }
+.site .s-btn-pen:hover { background: var(--s-pen-dark); }
+.site .s-btn-small { min-height: 44px; padding: 0 18px; font-size: 16px; border-radius: 10px; }
+.site .s-link { color: var(--s-ink); font-weight: 700; }
+.s-test { display: inline-block; margin-top: 18px; padding: 6px 12px; border-radius: 8px; background: var(--s-warn); color: var(--s-warn-ink); font-size: 15px; }
+
+/* ---------------------------------------------------------------- navegação */
+.s-nav { position: sticky; top: 0; z-index: 10; background: rgba(238, 242, 250, 0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--s-line); }
+.s-nav-row { display: flex; align-items: center; gap: 28px; min-height: 68px; }
+.site .s-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--s-ink); text-decoration: none; }
+.s-brand b { font-family: var(--s-display); font-weight: 800; font-size: 28px; }
+.s-links { display: none; gap: 26px; }
+.site .s-links a { color: var(--s-ink2); text-decoration: none; font-size: 16px; font-weight: 600; }
+.site .s-links a:hover { color: var(--s-ink); }
+.s-nav-cta { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.s-lang { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; background: transparent; border: 1.5px solid var(--s-line); color: var(--s-ink2); font: 700 15px/1 inherit; cursor: pointer; }
+.s-lang:hover { border-color: var(--s-ink3); color: var(--s-ink); }
+@media (min-width: 1000px) { .s-links { display: flex; } }
+
+/* ---------------------------------------------------------------- celulares com as telas do app */
+.s-phone {
+  position: relative; background: var(--s-ink); padding: 2.6%;
+  border-radius: 12% / 5.6%;
+  box-shadow: 0 30px 50px -30px rgba(14, 26, 68, 0.55);
+}
+.s-phone img { display: block; width: 100%; height: auto; border-radius: 9.6% / 4.5%; background: var(--s-paper); }
+.s-phone::after { content: ""; position: absolute; top: 2.1%; left: 50%; width: 24%; height: 2.3%; transform: translateX(-50%); background: var(--s-ink); border-radius: 999px; }
+
+.s-duo { display: flex; justify-content: center; align-items: flex-start; }
+.s-duo .s-phone { width: 50%; max-width: 300px; }
+.s-duo .s-phone:first-child { z-index: 2; margin-top: 9%; }
+.s-duo .s-phone:last-child { margin-left: -6%; }
+
+/* ---------------------------------------------------------------- topo */
+.s-hero { padding-block: clamp(36px, 6vw, 72px) clamp(64px, 8vw, 104px); }
+.s-hero-grid { display: grid; gap: 48px; align-items: center; }
+.s-hero h1 { font-size: clamp(2.9rem, 13.4vw, 6rem); }
+.s-hero h1 span { display: block; }
+.s-lead { margin-top: 24px; font-size: clamp(1.12rem, 1.6vw, 1.3rem); color: var(--s-ink2); max-width: 40ch; }
+.s-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 32px; }
+@media (min-width: 1000px) {
+  .s-hero-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; }
+  .s-hero h1 { font-size: clamp(3.6rem, 6.4vw, 5.6rem); }
+}
+
+/* ---------------------------------------------------------------- como funciona */
+.s-how { background: var(--s-surface); padding-block: clamp(72px, 10vw, 120px); }
+.s-steps { list-style: none; margin: 56px 0 0; padding: 0; display: grid; gap: 64px; }
+.s-steps .s-phone { width: min(250px, 70%); margin-bottom: 32px; }
+.s-steps h3 { display: flex; align-items: flex-start; gap: 12px; font-size: 1.9rem; line-height: 1.05; }
+.s-num {
+  flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; margin-top: -4px;
+  background: var(--s-sign); color: var(--s-ink); font-size: 24px; line-height: 1;
+}
+.s-steps p { margin-top: 10px; margin-left: 52px; color: var(--s-ink2); max-width: 30ch; }
+@media (min-width: 860px) { .s-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; } .s-steps .s-phone { width: min(250px, 86%); } }
+
+/* ---------------------------------------------------------------- quanto custa: a placa vira calculadora */
+.s-price { padding-block: clamp(72px, 10vw, 120px); }
+.s-price-grid { display: grid; gap: 40px; align-items: start; }
+@media (min-width: 1000px) { .s-price-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; } .s-price-text { position: sticky; top: 108px; } }
+
+.s-calc { max-width: 540px; width: 100%; }
+.s-placa {
+  background: var(--s-sign); color: var(--s-ink); border-radius: 6px; text-align: center;
+  padding: 28px 24px 24px; outline: 2px solid var(--s-ink); outline-offset: -10px;
+}
+.s-placa label { display: block; font-weight: 700; font-size: 17px; }
+.s-amount { display: flex; justify-content: center; align-items: flex-start; font-family: var(--s-display); font-weight: 850; font-size: clamp(64px, 10vw, 104px); line-height: 1; font-variant-numeric: tabular-nums; margin-top: 6px; }
+.s-amount .rs { font-size: 0.48em; font-weight: 800; margin: 0.16em 0.08em 0 0; }
+.s-autosize { display: inline-grid; border-bottom: 3px dashed rgba(14, 26, 68, 0.4); padding-bottom: 2px; }
+.s-autosize::after { content: attr(data-value) "\00a0"; grid-area: 1 / 1; visibility: hidden; white-space: pre; }
+.s-amount input {
+  grid-area: 1 / 1; width: 100%; min-width: 0; font: inherit; color: inherit; background: transparent;
+  border: 0; padding: 0; margin: 0; text-align: left; border-radius: 0;
+}
+.s-autosize:focus-within { border-bottom-color: var(--s-ink); }
+.s-amount input:focus { outline: none; }
+.s-amount:focus-within { outline: 3px solid var(--s-pen); outline-offset: 6px; border-radius: 6px; }
+.s-gets { margin-top: 10px; font-size: 18px; font-weight: 600; min-height: 1.6em; }
+.s-gets b { font-weight: 800; }
+.s-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.s-chips button {
+  min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--s-line); background: var(--s-surface);
+  color: var(--s-ink); font: 700 16px/1 inherit; cursor: pointer;
+}
+.s-chips button:hover { border-color: var(--s-ink3); }
+.s-chips button[aria-pressed="true"] { border-color: var(--s-ink); background: var(--s-ink); color: #fff; }
+.s-hint { margin-top: 12px; font-size: 15px; color: var(--s-ink3); }
+.s-receipt {
+  margin-top: 16px; background: var(--s-surface); padding: 18px 22px 30px; border-radius: 4px 4px 0 0;
+  --zig: 10px;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--zig) * 2) var(--zig) repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - var(--zig) + 1px) no-repeat;
+          mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--zig) * 2) var(--zig) repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - var(--zig) + 1px) no-repeat;
+}
+.s-receipt dl { margin: 0; display: flex; flex-direction: column; }
+.s-receipt dl div { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; font-size: 16px; }
+.s-receipt dt { color: var(--s-ink2); white-space: nowrap; }
+.s-receipt .fill { flex: 1; min-width: 12px; border-bottom: 1px dotted var(--s-line); transform: translateY(-4px); }
+.s-receipt dd { margin: 0; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
+.s-receipt .total { margin-top: 6px; padding-top: 12px; border-top: 1px dashed #b9c2dc; }
+.s-receipt .total dt, .s-receipt .total dd { color: var(--s-ink); font-weight: 800; font-size: 18px; }
+
+/* ---------------------------------------------------------------- caminho de volta */
+.s-back { background: var(--s-surface); padding-block: clamp(72px, 10vw, 120px); }
+.s-back-grid { display: grid; gap: 56px; align-items: center; }
+.s-ticks { list-style: none; margin: 24px 0 32px; padding: 0; display: grid; gap: 12px; max-width: 46ch; }
+.s-ticks li { position: relative; padding-left: 34px; }
+.s-ticks li::before {
+  content: ""; position: absolute; left: 0; top: 0.2em; width: 22px; height: 22px; border-radius: 50%; background: var(--s-ok);
+  -webkit-mask: none;
+}
+.s-ticks li::after { content: ""; position: absolute; left: 7px; top: calc(0.2em + 5px); width: 6px; height: 10px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.s-duo-back .s-phone:first-child { margin-top: 0; }
+.s-duo-back .s-phone:last-child { margin-top: 9%; }
+@media (min-width: 1000px) { .s-back-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 40px; } }
+
+/* ---------------------------------------------------------------- para quem */
+.s-who { padding-block: clamp(72px, 10vw, 120px); }
+.s-who-grid { display: grid; gap: 32px; margin-top: 48px; }
+.s-who-grid article { border-top: 2px solid var(--s-ink); padding-top: 18px; }
+.s-who-grid h3 { font-size: 1.9rem; line-height: 1.05; }
+.s-who-grid p { margin-top: 10px; color: var(--s-ink2); max-width: 34ch; }
+@media (min-width: 860px) { .s-who-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; } }
+
+/* ---------------------------------------------------------------- dúvidas */
+.s-faq { background: var(--s-surface); padding-block: clamp(72px, 10vw, 120px); }
+.s-faq-grid { display: grid; gap: 32px; }
+.s-faq-list { border-top: 1px solid var(--s-line); }
+.s-q { border-bottom: 1px solid var(--s-line); }
+.s-q summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 20px 0; font-weight: 700; font-size: 1.12rem;
+}
+.s-q summary::-webkit-details-marker { display: none; }
+.s-q summary::after {
+  content: ""; flex: none; width: 14px; height: 14px; margin-right: 4px;
+  background: linear-gradient(var(--s-ink), var(--s-ink)) center / 100% 2.5px no-repeat, linear-gradient(var(--s-ink), var(--s-ink)) center / 2.5px 100% no-repeat;
+  transition: transform .2s;
+}
+.s-q[open] summary::after { transform: rotate(45deg); }
+.s-q p { padding: 0 0 22px; color: var(--s-ink2); max-width: 62ch; }
+@media (min-width: 1000px) { .s-faq-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 64px; } }
+@media (prefers-reduced-motion: reduce) { .s-q summary::after { transition: none; } }
+
+/* ---------------------------------------------------------------- fim */
+.s-end { padding-block: clamp(80px, 11vw, 136px); }
+.s-end h2 { font-size: clamp(3rem, 7vw, 5.6rem); }
+
+/* ---------------------------------------------------------------- rodapé */
+.s-foot { border-top: 1px solid var(--s-line); padding-block: 40px 56px; font-size: 15px; color: var(--s-ink3); }
+.s-foot-grid { display: grid; gap: 20px; align-items: start; }
+.s-foot-text p + p { margin-top: 6px; }
+.s-foot-links { display: flex; gap: 20px; }
+.site .s-foot-links a { color: var(--s-ink2); font-weight: 600; }
+@media (min-width: 860px) { .s-foot-grid { grid-template-columns: auto minmax(0, 1fr) auto; gap: 40px; } }
+
+@media (max-width: 420px) {
+  .s-nav-row { gap: 12px; }
+  .s-brand b { font-size: 24px; }
+}

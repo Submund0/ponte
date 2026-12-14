@@ -29,6 +29,12 @@ export function connectionChain(conn) {
       return sig;
     },
     signaturesFor: (pk, limit = 20) => conn.getSignaturesForAddress(pk, { limit }, "confirmed"),
+    /** Saldo de uma conta de token (unidades inteiras, como texto). Conta inexistente = "0". */
+    async tokenBalance(ata) {
+      const info = await conn.getAccountInfo(ata, "confirmed");
+      if (!info || info.data.length < 72) return "0";
+      return Buffer.from(info.data).readBigUInt64LE(64).toString();
+    },
     /** Quem pagou a taxa (primeira assinatura) — usado para só aceitar vendas assinadas pelo caixa. */
     async feePayer(sig) {
       const t = await conn.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });

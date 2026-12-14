@@ -4,27 +4,35 @@
 // endereço fixo derivada do caixa + id da cobrança (createAccountWithSeed). A mesma transação cria o
 // recibo e paga a loja; se o recibo já existe, a rede recusa a transação inteira. Então, mesmo com o
 // webhook e a tela da loja chamando ao mesmo tempo, a loja recebe exatamente uma vez.
+import { createHash } from "node:crypto";
 import { PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 import {
   getAssociatedTokenAddressSync,
   createAssociatedTokenAccountIdempotentInstruction,
   createTransferCheckedInstruction,
 } from "@solana/spl-token";
-import { PAID } from "./asaas.mjs";
+import { isPaid } from "./asaas.mjs";
 import { decodeRef } from "./ref.mjs";
 import { ASSETS } from "./quote.mjs";
 
 export const MEMO_PROGRAM = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
-const ID_RE = /^pay_[A-Za-z0-9]{4,28}$/;
+// Ids do Asaas: "pay_080225913252" (produção) ou "pay_0_mdni4xnt39yne1" (sandbox).
+const ID_RE = /^pay_[A-Za-z0-9_]{4,60}$/;
 
 export function checkChargeId(id) {
   if (!ID_RE.test(String(id ?? ""))) throw Object.assign(new Error("id de cobrança inválido"), { status: 400 });
   return id;
 }
 
+/** Semente do recibo: o próprio id (até 32 bytes, o limite da Solana) ou um resumo dele, se for maior. */
+export function receiptSeed(chargeId) {
+  checkChargeId(chargeId);
+  return chargeId.length <= 32 ? chargeId : createHash("sha256").update(chargeId).digest("hex").slice(0, 32);
+}
+
 /** Endereço do recibo on-chain de uma cobrança (determinístico). */
 export function receiptAddress(treasury, chargeId) {
-  return PublicKey.createWithSeed(treasury, checkChargeId(chargeId), SystemProgram.programId);
+  return PublicKey.createWithSeed(treasury, receiptSeed(chargeId), SystemProgram.programId);
 }
 
 /** Memo legível por máquina: ponte:v1:<cobrança>:<centavos>:<ativo>:<unidades> */
@@ -32,7 +40,7 @@ export function saleMemo(chargeId, brlCents, asset, units) {
   return `ponte:v1:${chargeId}:${brlCents}:${asset}:${units}`;
 }
 export function parseSaleMemo(memo) {
-  const m = /ponte:v1:(pay_[A-Za-z0-9]+):(\d+):(USDC|SOL):(\d+)/.exec(String(memo ?? ""));
+  const m = /ponte:v1:(pay_[A-Za-z0-9_]+):(\d+):(USDC|SOL):(\d+)/.exec(String(memo ?? ""));
   if (!m) return null;
   return { chargeId: m[1], brlCents: Number(m[2]), asset: m[3], units: BigInt(m[4]) };
 }
@@ -48,7 +56,7 @@ export async function buildSettleTx({ chain, treasury, usdcMint, chargeId, ref, 
       fromPubkey: treasury.publicKey,
       newAccountPubkey: receipt,
       basePubkey: treasury.publicKey,
-      seed: chargeId,
+      seed: receiptSeed(chargeId),
       lamports: rent,
       space: 0,
       programId: SystemProgram.programId,
@@ -78,13 +86,13 @@ const alreadyDone = (e) => /already in use|AccountAlreadyInUse|custom program er
  * Confere no Asaas se a cobrança foi paga e, se foi, paga a loja (uma vez só).
  * Nunca confia no corpo do webhook: sempre pergunta ao Asaas com a chave do servidor.
  */
-export async function settle({ chargeId, asaas, chain, treasury, usdcMint }) {
+export async function settle({ chargeId, asaas, chain, treasury, usdcMint, acceptCash = false }) {
   checkChargeId(chargeId);
   const p = await asaas.getPayment(chargeId);
   const ref = decodeRef(p.externalReference);
   const base = { chargeId, asset: ref.asset, brlCents: ref.brlCents, units: ref.units.toString(), wallet: ref.wallet };
   if (Math.round(Number(p.value) * 100) !== ref.brlCents) throw new Error("valor da cobrança não confere com a cotação");
-  if (!PAID.has(p.status)) return { ...base, status: "pending", asaasStatus: p.status };
+  if (!isPaid(p.status, { acceptCash })) return { ...base, status: "pending", asaasStatus: p.status };
 
   const receipt = await receiptAddress(treasury.publicKey, chargeId);
   const existing = async () => {
